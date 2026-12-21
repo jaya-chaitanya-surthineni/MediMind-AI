@@ -36,7 +36,7 @@ public class AiService {
     public ChatResult chat(boolean userConsentsToAi, ChatInput in) {
         String reason = unavailableReason(userConsentsToAi);
 
-        if (reason == null && !in.excerpts().isEmpty()) {
+        if (reason == null) {
             try {
                 return gemini.chat(in);
             } catch (Exception e) {

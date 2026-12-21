@@ -6,7 +6,10 @@ import {
   FileText,
   Activity,
   Sparkles,
-  ArrowUpRight
+  ArrowUpRight,
+  HeartPulse,
+  Upload,
+  TrendingUp
 } from 'lucide-react'
 
 import { insightsApi } from '../api/client.js'
@@ -25,23 +28,22 @@ import {
   StatusBadge
 } from '../components/ui.jsx'
 
-function Stat({ icon: Icon, label, value, tone }) {
+function Stat({ icon: Icon, label, value, tone, description }) {
   return (
-    <div className="card group relative overflow-hidden p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-      <div className="flex items-center justify-between gap-3">
+    <div className="card group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="flex items-center justify-between">
         <div className={`rounded-2xl p-3 ${tone}`}>
           <Icon className="h-6 w-6" />
         </div>
-        <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-brand-600" />
+        <ArrowUpRight className="h-4 w-4 text-slate-300 transition group-hover:text-brand-600" />
       </div>
 
-      <div className="mt-4">
+      <div className="mt-5">
         <p className="text-3xl font-bold tracking-tight text-slate-900">
-          {value}
+          {value ?? 0}
         </p>
-        <p className="mt-1 text-sm font-medium text-slate-500">
-          {label}
-        </p>
+        <p className="mt-1 text-sm font-semibold text-slate-600">{label}</p>
+        <p className="mt-1 text-xs text-slate-400">{description}</p>
       </div>
     </div>
   )
@@ -51,11 +53,11 @@ function SectionHeading({ title, subtitle, icon: Icon }) {
   return (
     <div className="mb-5 flex items-start gap-3">
       {Icon && (
-        <div className="rounded-xl bg-brand-50 p-2 text-brand-600">
+        <div className="shrink-0 rounded-xl bg-brand-50 p-2.5 text-brand-600">
           <Icon className="h-5 w-5" />
         </div>
       )}
-      <div>
+      <div className="min-w-0">
         <h2 className="font-semibold text-slate-900">{title}</h2>
         {subtitle && (
           <p className="mt-1 text-xs leading-relaxed text-slate-500">
@@ -85,14 +87,14 @@ export default function Dashboard() {
 
       <Disclaimer />
 
-      {/* Statistics */}
+      {/* Overview */}
       <section>
         <div className="mb-4">
-          <h2 className="text-sm font-semibold text-slate-700">
-            Your overview
+          <h2 className="text-sm font-semibold text-slate-800">
+            Your health overview
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            A quick snapshot of your uploaded medical information.
+            A snapshot of the information extracted from your uploaded reports.
           </p>
         </div>
 
@@ -101,87 +103,117 @@ export default function Dashboard() {
             icon={FileText}
             label="Uploaded reports"
             value={data.totalDocuments}
+            description="Total documents"
             tone="bg-blue-50 text-blue-600"
           />
           <Stat
             icon={CheckCircle2}
             label="Processed reports"
             value={data.processedDocuments}
+            description="Successfully processed"
             tone="bg-emerald-50 text-emerald-600"
           />
           <Stat
             icon={Activity}
             label="Measured values"
             value={data.totalParameters}
+            description="Extracted parameters"
             tone="bg-violet-50 text-violet-600"
           />
           <Stat
             icon={AlertTriangle}
-            label="Values outside report range"
+            label="Outside report range"
             value={data.abnormalCount}
+            description="Values to discuss with a clinician"
             tone="bg-amber-50 text-amber-600"
           />
         </div>
       </section>
 
       {data.totalDocuments === 0 ? (
-        <EmptyState icon={FileText} title="No records yet">
-          Upload your first report on the{' '}
-          <Link
-            to="/app/records"
-            className="font-medium text-brand-600 hover:underline"
-          >
-            Medical records
-          </Link>{' '}
-          page to see values, summaries and trends here.
-        </EmptyState>
+        <div className="card overflow-hidden">
+          <div className="bg-gradient-to-br from-brand-50 via-white to-blue-50 p-6 sm:p-9">
+            <div className="mx-auto max-w-lg text-center">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-brand-100">
+                <HeartPulse className="h-8 w-8" />
+              </div>
+
+              <h2 className="text-xl font-bold text-slate-900">
+                Your health journey starts here
+              </h2>
+
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                Upload a medical report to explore extracted values,
+                understandable summaries and measurement trends.
+              </p>
+
+              <Link
+                to="/app/records"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+              >
+                <Upload className="h-4 w-4" />
+                Upload your first report
+              </Link>
+            </div>
+          </div>
+        </div>
       ) : (
         <>
-          {/* Findings and parameter overview */}
+          {/* Findings and latest measurements */}
           <div className="grid items-start gap-5 xl:grid-cols-2">
             <section className="card min-w-0 p-5">
               <SectionHeading
                 icon={AlertTriangle}
                 title="Findings worth discussing"
-                subtitle="Latest values outside the reference range printed in your report. This is not a diagnosis."
+                subtitle="Latest values outside the reference ranges printed in your reports. This is not a diagnosis."
               />
 
               {data.attention.length === 0 ? (
-                <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
-                  <div className="flex items-center gap-2 text-emerald-700">
-                    <CheckCircle2 className="h-5 w-5" />
-                    <p className="text-sm font-medium">
-                      All latest values are within their report ranges.
-                    </p>
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5">
+                  <div className="flex items-start gap-3">
+                    <div className="rounded-xl bg-white p-2 text-emerald-600">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-emerald-800">
+                        No values outside their report ranges
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-emerald-700">
+                        Your latest recorded measurements are within the
+                        reference ranges provided by your reports.
+                      </p>
+                    </div>
                   </div>
                 </div>
               ) : (
-                <ul className="space-y-3">
+                <div className="space-y-3">
                   {data.attention.map((p) => (
-                    <li key={p.id}>
-                      <Link
-                        to={`/app/records/${p.documentId}?page=${p.page}`}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-amber-200 hover:bg-amber-50/40"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-slate-800">
-                            {p.name}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            Range {formatRange(p)} · {formatDate(p.measuredOn)}
-                          </p>
-                        </div>
+                    <Link
+                      key={p.id}
+                      to={`/app/records/${p.documentId}?page=${p.page}`}
+                      className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-amber-200 hover:bg-amber-50/40"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-slate-800 group-hover:text-brand-700">
+                          {p.name}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">
+                          Range: {formatRange(p)}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-400">
+                          {formatDate(p.measuredOn)}
+                        </p>
+                      </div>
 
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-slate-900">
-                            {formatValue(p)}
-                          </span>
-                          <StatusBadge status={p.status} />
-                        </div>
-                      </Link>
-                    </li>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900">
+                          {formatValue(p)}
+                        </span>
+                        <StatusBadge status={p.status} />
+                      </div>
+                    </Link>
                   ))}
-                </ul>
+                </div>
               )}
             </section>
 
@@ -189,36 +221,42 @@ export default function Dashboard() {
               <SectionHeading
                 icon={Activity}
                 title="Health parameter overview"
-                subtitle="A quick look at your latest measured values."
+                subtitle="Your latest extracted measurements."
               />
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {data.overview.map((p) => (
-                  <div
-                    key={p.id}
-                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-brand-100 hover:bg-brand-50/30"
-                  >
-                    <p className="truncate text-xs font-medium text-slate-500">
-                      {p.name}
-                    </p>
-                    <p className="my-2 text-xl font-bold tracking-tight text-slate-900">
-                      {formatValue(p)}
-                    </p>
-                    <StatusBadge status={p.status} />
-                  </div>
-                ))}
-              </div>
+              {data.overview.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                  No measurements available yet.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {data.overview.map((p) => (
+                    <div
+                      key={p.id}
+                      className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-brand-100 hover:bg-brand-50/30"
+                    >
+                      <p className="truncate text-xs font-medium text-slate-500">
+                        {p.name}
+                      </p>
+                      <p className="my-2 text-xl font-bold tracking-tight text-slate-900">
+                        {formatValue(p)}
+                      </p>
+                      <StatusBadge status={p.status} />
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
 
-          {/* Health trends */}
+          {/* Trends */}
           {data.trendPreview.length > 0 && (
-            <section className="card p-5">
+            <section className="card min-w-0 p-5">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <SectionHeading
-                  icon={Activity}
+                  icon={TrendingUp}
                   title="Health trends"
-                  subtitle="Explore how your recorded measurements change over time."
+                  subtitle="Explore changes in your recorded measurements over time."
                 />
                 <Link
                   to="/app/trends"
@@ -264,27 +302,33 @@ export default function Dashboard() {
                 </Link>
               </div>
 
-              <ul className="space-y-2">
-                {data.recentDocuments.map((d) => (
-                  <li key={d.id}>
-                    <Link
-                      to={`/app/records/${d.id}`}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-slate-50/70 p-3 transition hover:border-brand-100 hover:bg-brand-50/40"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-800">
-                          {d.title}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500">
-                          {formatDate(d.reportDate || d.uploadedAt)} ·{' '}
-                          {d.parameterCount} values
-                        </p>
-                      </div>
-                      <StatusBadge status={d.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              {data.recentDocuments.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                  No recent records available.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {data.recentDocuments.map((d) => (
+                    <li key={d.id}>
+                      <Link
+                        to={`/app/records/${d.id}`}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-slate-50/70 p-3 transition hover:border-brand-100 hover:bg-brand-50/40"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-slate-800">
+                            {d.title}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {formatDate(d.reportDate || d.uploadedAt)} ·{' '}
+                            {d.parameterCount} values
+                          </p>
+                        </div>
+                        <StatusBadge status={d.status} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             <section className="card min-w-0 p-5">
@@ -296,7 +340,7 @@ export default function Dashboard() {
 
               {data.recentSummaries.length === 0 ? (
                 <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                  No summaries yet.
+                  No summaries available yet.
                 </p>
               ) : (
                 <ul className="space-y-3">

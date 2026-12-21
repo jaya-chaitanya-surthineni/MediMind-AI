@@ -90,20 +90,32 @@ class AiServiceTest {
         assertEquals(1, r.abnormal().size());
     }
 
-    @Test
-    void chatWithNoMatchingRecordsDoesNotCallGemini() {
-        when(gemini.isConfigured()).thenReturn(true);
+    
+@Test
+void chatWithNoMatchingRecordsStillCallsGemini() {
+    when(gemini.isConfigured()).thenReturn(true);
 
-        ChatResult r = service.chat(
-                true,
-                new ChatInput("anything", List.of(), List.of())
-        );
+    ChatResult expected = new ChatResult(
+            "Hello! How can I help you today?",
+            List.of(),
+            false,
+            false,
+            "gemini-test"
+    );
 
-        assertTrue(r.insufficientInformation());
-        assertTrue(r.sources().isEmpty());
+    when(gemini.chat(any())).thenReturn(expected);
 
-        verify(gemini, never()).chat(any());
-    }
+    ChatResult r = service.chat(
+            true,
+            new ChatInput("hello", List.of(), List.of())
+    );
+
+    assertFalse(r.simulated());
+    assertEquals("Hello! How can I help you today?", r.answer());
+    assertTrue(r.sources().isEmpty());
+
+    verify(gemini, times(1)).chat(any());
+}
 
     @Test
     void chatFallsBackToSimulatedExcerptsOnFailure() {

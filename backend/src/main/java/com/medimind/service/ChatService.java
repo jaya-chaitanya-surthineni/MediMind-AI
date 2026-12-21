@@ -75,7 +75,19 @@ public class ChatService {
 
         List<Excerpt> excerpts = retrieval.retrieve(userId, question);
         ChatResult r = ai.chat(user.isAiProcessingConsent(), new ChatInput(question, excerpts, history));
-        String answer = (EMERGENCY.matcher(question).find() ? URGENT : "") + r.answer() + "\n\n" + DISCLAIMER;
+       boolean emergency = EMERGENCY.matcher(question).find();
+
+boolean medicalQuestion = Pattern.compile(
+        "(?i)\\b(health|medical|doctor|symptom|disease|blood|hemoglobin|"
+        + "glucose|cholesterol|diabetes|medicine|medication|treatment|"
+        + "diagnosis|test result|lab report|medical report|fever|pain|"
+        + "heart|kidney|liver|thyroid|vitamin)\\b"
+).matcher(question).find();
+
+String answer = (emergency ? URGENT : "")
+        + r.answer()
+        + (emergency || medicalQuestion || !r.sources().isEmpty()
+        ? "\n\n" + DISCLAIMER : "");
         ChatMessage am = save(session, MessageRole.ASSISTANT, answer, r.sources(), r.simulated());
         audit.log(userId, "CHAT_MESSAGE", "ChatSession", session.getId(), r.simulated() ? "simulated" : "openai");
         return new ChatReplyDto(session.getId(), toDto(um), toDto(am));
