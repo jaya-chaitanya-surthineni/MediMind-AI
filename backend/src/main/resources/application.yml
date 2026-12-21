@@ -1,0 +1,38 @@
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/medimind?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:medimind}
+    password: ${DB_PASSWORD:medimind}
+  jpa:
+    hibernate.ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+management:
+  endpoints.web.exposure.include: health
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+  storage-dir: ${STORAGE_DIR:./data/uploads}
+  seed-demo: ${SEED_DEMO:true}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+  gemini:
+    api-key: ${APP_GEMINI_APIKEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+  tesseract:
+    data-path: ${TESSDATA_PATH:}
+    language: ${TESSERACT_LANG:eng}

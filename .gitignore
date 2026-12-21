@@ -1,0 +1,20 @@
+.env
+*.env.local
+node_modules/
+dist/
+target/
+data/
+*.log
+.idea/
+.vscode/
+.DS_Store
+backend/data/
+# Additional secret protection
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database files
+*.mv.db
+*.trace.db

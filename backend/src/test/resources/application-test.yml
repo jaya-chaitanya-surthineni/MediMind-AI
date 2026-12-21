@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa.hibernate.ddl-auto: create-drop
+app:
+  jwt.secret: test-secret-test-secret-test-secret-0123456789
+  storage-dir: ${java.io.tmpdir}/medimind-test-uploads
+  seed-demo: false
+  openai.api-key: ""
